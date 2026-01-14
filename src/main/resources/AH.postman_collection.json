@@ -1,0 +1,215 @@
+{
+	"info": {
+		"_postman_id": "b5846589-1e55-43e6-8edd-e23b583b6895",
+		"name": "AH",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "50692401",
+		"_collection_link": "https://karanvwi-8972408.postman.co/workspace/Karan's-Workspace~989849ac-ca49-4ec3-84c0-e83e134225cd/collection/50692401-b5846589-1e55-43e6-8edd-e23b583b6895?action=share&source=collection_link&creator=50692401"
+	},
+	"item": [
+		{
+			"name": "LOCAL",
+			"item": [
+				{
+					"name": "POST /deliveries",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Idempotency-Key",
+								"value": "518cffb8-d72d-48f6-bb2d-9c28b22a4d63",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"vehicleId\": \"AHV-589\",\n    \"address\": \"Example street 15A\",\n    \"startedAt\": \"2023-10-09T12:45:34.678Z\",\n    \"status\": \"IN_PROGRESS\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/deliveries",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"deliveries"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST /deliveries/invoice",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Idempotency-Key",
+								"value": "518cffb8-d72d-48f6-bb2d-9c28b22a4d63",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"deliveryIds\": [\n      \"42ff4b7d-5283-47e0-bbb8-9eabf916aa03\"\n   ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/deliveries/invoice",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"deliveries",
+								"invoice"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET /deliveries/business-summary",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"deliveries\": 3,\n   \"averageMinutesBetweenDeliveryStart\": 240\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/deliveries/business-summary",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"deliveries",
+								"business-summary"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "DEV",
+			"item": [
+				{
+					"name": "DEV POST /deliveries/invoice",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"deliveryIds\": [\n      \"30551d4f-5fe2-4f4d-9b0a-b493fc157c63\"\n   ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://backend-assignment-873506679224.europe-west3.run.app/deliveries/invoice",
+							"protocol": "https",
+							"host": [
+								"backend-assignment-873506679224",
+								"europe-west3",
+								"run",
+								"app"
+							],
+							"path": [
+								"deliveries",
+								"invoice"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DEV POST /deliveries",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"deliveryId\": \"37ff868f-2b54-428e-b677-2016cf886e14\",\n   \"address\": \"Example street 15A\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://backend-assignment-873506679224.europe-west3.run.app/",
+							"protocol": "https",
+							"host": [
+								"backend-assignment-873506679224",
+								"europe-west3",
+								"run",
+								"app"
+							],
+							"path": [
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DEV GET /deliveries/business-summary",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n   \"deliveries\": 3,\n   \"averageMinutesBetweenDeliveryStart\": 240\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/deliveries/business-summary",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"deliveries",
+								"business-summary"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
