@@ -1,1 +1,2 @@
-invoice-service.url: "http://mock-api:8000"
+invoice.service.url=http://mock-api:8000/v1/invoices
+spring.cloud.gcp.sql.enabled=false

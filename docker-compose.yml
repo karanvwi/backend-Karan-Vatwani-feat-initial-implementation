@@ -7,7 +7,7 @@ services:
       - "8000:8000"
     volumes:
       - ./wiremock/mappings:/home/wiremock/mappings
-    entrypoint: ["/docker-entrypoint.sh", "--port=8000"]
+    entrypoint: [ "/docker-entrypoint.sh", "--port=8000" ]
   database:
     image: postgres:15
     environment:
@@ -15,7 +15,7 @@ services:
       POSTGRES_USER: user
       POSTGRES_PASSWORD: password
     ports:
-      - "5432:5432"
+      - "5433:5432"
 
   application:
     build:

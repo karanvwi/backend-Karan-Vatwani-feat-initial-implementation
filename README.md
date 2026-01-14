@@ -150,7 +150,7 @@ A mock API is exposed on port `8000` which is defined in the [docker-compose fil
 - [A docker-compose file](./docker-compose.yml) already exists that builds and runs the application. Run this to make the [mock API](#mock-api) and database (that you add yourself) available. You can use the following command `docker-compose up --build`
 
 ## To-do and considerations
-- ...
+- Security can be implemented
 
 ## Sending in the assignment
 - We expect a docker compose file that we can run with `docker-compose up` which should start up a functional application at port 8080 (including dependencies like a database).
