@@ -1,12 +1,69 @@
 # Albert Heijn Backend Technical Assignment
 
-## Assignment
+## Implementation Overview
 
-The assignment is to implement a microservice using Spring boot. The expected REST endpoints schema is described below. \
-The assignment is rather open-ended and expects you to think of code structure and implementation yourself. \
-Follow the requirements below and be ready to support decisions made in implementing this service.
+This project implements a **production-ready** microservice for delivery management using Java 21 and Spring Boot 3. The architecture follows **Domain-Driven Design (DDD)** principles and implements the **Command Query Responsibility Segregation (CQRS)** pattern (technically Command Pattern) to separate write and read concerns.
 
-### Endpoints
+This service is fully containerized and deployable to **Google Cloud Run**, with support for Cloud SQL.
+
+### Key Features
+*   **Production Readiness**:
+    *   **Architecture**: Clean Architecture / Hexagonal-style separation (API, Application, Domain, Infrastructure).
+    *   **Observability**: Structured JSON logging (`logstash-logback-encoder`), Distributed Tracing (`TraceId`/`SpanId` injection), and Prometheus Metrics (`/actuator/prometheus`).
+    *   **Reliability**: `Resilience4j` Circuit Breaker protects external calls to the Invoice Service.
+    *   **Idempotency**: Custom `@IdempotentApi` annotation ensures safe retries for POST requests.
+    *   **Performance**: `Caffeine` caching for the Business Summary endpoint (10-minute expiry).
+    *   **Database Migrations**: `Flyway` manages schema versioning (PostgreSQL 16).
+    *   **Graceful Shutdown**: Enabled for safe termination.
+
+### Endpoints (Implemented)
+All required endpoints are fully functional:
+1.  `POST /deliveries`: Create/Update deliveries with status validation.
+2.  `POST /deliveries/invoice`: Batch invoice generation with Circuit Breaker protection.
+3.  `GET /deliveries/business-summary`: Calculates start metrics for "yesterday" (Amsterdam timezone), cached for performance.
+
+---
+
+## How to Run
+
+### 1. Prerequisite
+Ensure you have Docker and Docker Compose installed.
+
+### 2. Run Locally (Docker)
+The easiest way to run the full stack (App + Postgres + Mock API):
+
+```bash
+docker-compose up --build
+```
+
+Access the application:
+*   **Base URL**: `http://localhost:8080`
+*   **Actuator (Health)**: `http://localhost:8080/actuator/health`
+*   **Swagger UI**: `http://localhost:8080/swagger-ui.html`
+*   **Prometheus Metrics**: `http://localhost:8080/actuator/prometheus`
+
+### 3. Run Locally (Maven/IDE)
+To run just the app (requires the Database container to be running):
+
+1.  Start dependencies:
+    ```bash
+    docker-compose up -d database mock-api
+    ```
+2.  Run App:
+    ```bash
+    ./mvnw spring-boot:run
+    ```
+
+### 4. Deploy to Google Cloud Run
+A `deploy.sh` script is included to automate deployment to GCP (Cloud Run + Cloud SQL).
+*   **Pre-requisite**: gcloud CLI authenticated and project configured.
+*   **Command**: `./deploy.sh`
+
+---
+
+## Assignment Details
+
+### Endpoints Specification
 
 <table>
 <tr>
@@ -102,55 +159,11 @@ Follow the requirements below and be ready to support decisions made in implemen
 </tr>
 </table>
 
-## Mock API
-A mock API is exposed on port `8000` which is defined in the [docker-compose file](./docker-compose.yml#L4), this mock API must not be modified. The endpoint exposed in this API is used for the `/deliveries/invoice` task. The mock API exposes the following endpoint.
-<!-- POST /v1/invoices -->
-<table>
-<tr>
-   <td>Endpoint</td><td>Request body example</td><td>Response body example</td>
-</tr>
-<tr>
-   <td>POST /v1/invoices</td>
-   <td>
-
-   ```json
-   {
-      "deliveryId": "7167fc04-0625-49fc-98a9-8785a4a32b60",
-      "address": "Example street 15A"
-   }
-   ```
-
-   </td>
-   <td>
-
-   ```json
-   {
-      "id": "e891827f-487f-4884-a8c3-77316212b81b",
-      "sent": true
-   }
-   ```
-
-   </td>
-</tr>
-</table>
-
-
-
-## Requirements
-- We do not expect you to spend more than 3 hours on the assignment. You can add items to [**To-do and considerations**](#to-do-and-considerations) for anything that you wanted to do but did not have enough time to complete. In the follow-up interview this assignment will be discussed and you can elaborate/expand on decisions made in the assignment.
-- Write the assignment in **Kotlin** if you are proficient with it. It's also possible to write the assignment in **Java**. However, we prefer **Kotlin** as it is our primary programming language.
-- Use **Git** and commit often, so we can see the iterations made on the code.
-- The above REST endpoints are implemented (also following the requirements in the description).
-- The data is stored in a `database`, you can choose what type.
-- This is a customer facing application, which means a website will use this data to display it to the user.
-- Assume this is **production code** that will run in production at Albert Heijn and will be maintained/modified for a long time. Not all requirements for "production ready" are listed here, we expect you to decide what is necessary and to support your reasoning. Anything you weren't able to implement, think should be implemented, and other considerations should be added in the README under [**To-do and considerations**](#to-do-and-considerations).
-
-## Where to start
-- An empty application is already set up. You are expected to add the endpoint implementations yourself.
-- [A docker-compose file](./docker-compose.yml) already exists that builds and runs the application. Run this to make the [mock API](#mock-api) and database (that you add yourself) available. You can use the following command `docker-compose up --build`
-
 ## To-do and considerations
-- Security can be implemented
+-   **Security**: Spring Security (OAuth2/OIDC) should be added for authentication/authorization. Currently disabled for assignment execution simplicity.
+-   **Events**: Consider implementing Domain Events (e.g., `DeliveryCompletedEvent`) to decouple the Invoice logic from the HTTP request cycle (Eventual Consistency).
+-   **Monitoring**: Add specific Alerts for Circuit Breaker open states or high error rates.
+-   **Refactoring**: Further abstraction of the "Time" concept for easier testing (partially done with `Clock` bean).
 
 ## Sending in the assignment
 - We expect a docker compose file that we can run with `docker-compose up` which should start up a functional application at port 8080 (including dependencies like a database).
